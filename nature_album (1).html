@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álbum Educativo de Naturaleza</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 3rem 1rem 2rem;
+            color: white;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #ffffff, #a8d8a8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            font-weight: 300;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .upload-section {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            color: white;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 1rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-input-button {
+            background: linear-gradient(45deg, #4a7c59, #6b9b7a);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            border: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .file-input-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .photo-card.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .photo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4a7c59, #6b9b7a, #4a7c59);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .photo-wrapper {
+            width: 100%;
+            height: 280px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            position: relative;
+            background: #f0f0f0;
+        }
+
+        .photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+            border-radius: 15px;
+        }
+
+        .photo-card:hover .photo {
+            transform: scale(1.05);
+        }
+
+        .photo-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            padding: 1rem;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .photo-card:hover .photo-overlay {
+            transform: translateY(0);
+        }
+
+        .photo-info {
+            text-align: center;
+        }
+
+        .photo-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2d5a27;
+        }
+
+        .photo-description {
+            color: #666;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .camera-info {
+            background: #f8f9fa;
+            padding: 0.8rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: #666;
+            border-left: 4px solid #4a7c59;
+        }
+
+        .edit-controls {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .edit-btn {
+            background: #4a7c59;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .edit-btn:hover {
+            background: #2d5a27;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .modal img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 35px;
+            cursor: pointer;
+            z-index: 1001;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .close:hover {
+            background: rgba(0,0,0,0.8);
+        }
+
+        .edit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .edit-modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .edit-modal input, .edit-modal textarea {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .edit-modal textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .edit-modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .edit-modal button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #4a7c59;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #ccc;
+            color: #333;
+        }
+
+        .instructions {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .instructions h3 {
+            margin-bottom: 1rem;
+            color: #a8d8a8;
+        }
+
+        .instructions ol {
+            margin-left: 1.5rem;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .gallery {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .photo-wrapper {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌿 Álbum Educativo de Naturaleza</h1>
+        <p class="subtitle">Explorando la belleza y diversidad del mundo natural</p>
+    </div>
+
+    <div class="upload-section">
+        <h2>Agregar Fotografías</h2>
+        <p>Selecciona las fotos de naturaleza que quieres incluir en tu álbum</p>
+        
+        <div class="file-input-wrapper">
+            <input type="file" id="photoInput" class="file-input" multiple accept="image/*">
+            <label for="photoInput" class="file-input-button">📷 Seleccionar Fotos</label>
+        </div>
+
+        <div class="instructions">
+            <h3>Instrucciones:</h3>
+            <ol>
+                <li>Haz clic en "Seleccionar Fotos" y elige tus imágenes</li>
+                <li>Las fotos aparecerán automáticamente en la galería</li>
+                <li>Usa el botón "Editar" para agregar títulos y descripciones educativas</li>
+                <li>Haz clic en cualquier foto para verla en tamaño completo</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="gallery" id="gallery">
+            <!-- Las fotos aparecerán aquí dinámicamente -->
+        </div>
+    </div>
+
+    <!-- Modal para ver fotos en tamaño completo -->
+    <div id="photoModal" class="modal">
+        <span class="close">&times;</span>
+        <div class="modal-content">
+            <img id="modalImage" src="" alt="">
+        </div>
+    </div>
+
+    <!-- Modal para editar información de las fotos -->
+    <div id="editModal" class="edit-modal">
+        <div class="edit-modal-content">
+            <h3>Editar Información de la Foto</h3>
+            <input type="text" id="editTitle" placeholder="Título (ej: Nido de Avispa)">
+            <textarea id="editDescription" placeholder="Descripción educativa (ej: Estructura hexagonal construida por avispas papeleras...)"></textarea>
+            <input type="text" id="editCamera" placeholder="Información de cámara (ej: Nikon D7500, 140mm, f/7.1)">
+            
+            <div class="edit-modal-buttons">
+                <button class="cancel-btn" onclick="closeEditModal()">Cancelar</button>
+                <button class="save-btn" onclick="savePhotoInfo()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let photos = [];
+        let currentEditingIndex = -1;
+
+        // Manejar selección de archivos
+        document.getElementById('photoInput').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    addPhotoToGallery(file);
+                }
+            });
+        });
+
+        function addPhotoToGallery(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const photoData = {
+                    src: e.target.result,
+                    name: file.name,
+                    title: file.name.replace(/\.[^/.]+$/, ""), // quitar extensión
+                    description: "Haz clic en 'Editar' para agregar una descripción educativa",
+                    camera: "Información de cámara no disponible"
+                };
+                
+                photos.push(photoData);
+                renderGallery();
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            
+            gallery.innerHTML = photos.map((photo, index) => `
+                <div class="photo-card" onclick="openPhotoModal('${photo.src}')">
+                    <div class="photo-wrapper">
+                        <img src="${photo.src}" alt="${photo.title}" class="photo">
+                        <div class="photo-overlay">
+                            <div class="camera-info">${photo.camera}</div>
+                        </div>
+                    </div>
+                    <div class="photo-info">
+                        <h3 class="photo-title">${photo.title}</h3>
+                        <p class="photo-description">${photo.description}</p>
+                        <div class="camera-info">📸 ${photo.camera}</div>
+                        <div class="edit-controls">
+                            <button class="edit-btn" onclick="event.stopPropagation(); editPhoto(${index})">Editar Info</button>
+                            <button class="edit-btn" onclick="event.stopPropagation(); removePhoto(${index})" style="background: #dc3545;">Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Animar entrada de las tarjetas
+            setTimeout(() => {
+                document.querySelectorAll('.photo-card').forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('loaded');
+                    }, index * 150);
+                });
+            }, 100);
+        }
+
+        function openPhotoModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('photoModal').style.display = 'flex';
+        }
+
+        function editPhoto(index) {
+            currentEditingIndex = index;
+            const photo = photos[index];
+            
+            document.getElementById('editTitle').value = photo.title;
+            document.getElementById('editDescription').value = photo.description;
+            document.getElementById('editCamera').value = photo.camera;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function savePhotoInfo() {
+            if (currentEditingIndex >= 0) {
+                photos[currentEditingIndex].title = document.getElementById('editTitle').value;
+                photos[currentEditingIndex].description = document.getElementById('editDescription').value;
+                photos[currentEditingIndex].camera = document.getElementById('editCamera').value;
+                
+                renderGallery();
+                closeEditModal();
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            currentEditingIndex = -1;
+        }
+
+        function removePhoto(index) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta foto?')) {
+                photos.splice(index, 1);
+                renderGallery();
+            }
+        }
+
+        // Cerrar modales
+        document.getElementById('photoModal').addEventListener('click', function(e) {
+            if (e.target === this || e.target.classList.contains('close')) {
+                this.style.display = 'none';
+            }
+        });
+
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEditModal();
+            }
+        });
+
+        // Cerrar con tecla ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.getElementById('photoModal').style.display = 'none';
+                document.getElementById('editModal').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
